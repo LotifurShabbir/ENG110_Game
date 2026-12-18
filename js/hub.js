@@ -7,7 +7,7 @@ import {
   drawWash, getWashSprite, drawGlow, drawSparkle, inkStroke, smoothPath, wobblyCircle, getCloudSprite,
   drawLittlePrince, drawRose, drawEmblem, ParticleSystem,
 } from './art.js';
-import { escapeHTML } from './ui.js';
+import { escapeHTML, showCredits } from './ui.js';
 import { openReflectionCard } from './levels/level5.js';
 import { FONTS } from './levels/base.js';
 
@@ -634,10 +634,18 @@ export class HubScene {
         <ul class="virtue-tray__list">${virtues}</ul>
         <button type="button" class="btn btn--gold virtue-tray__refl" hidden>Personal Reflection Card ✦</button>
       </section>
+      <button type="button" class="hub-credits" aria-label="About and credits">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.1 5.6 6 .3-4.7 3.7 1.6 5.8L12 15.6l-5 3.3 1.6-5.8-4.7-3.7 6-.3z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+        About &amp; Credits
+      </button>
       <p class="hub-hint">Hover a star to hear it sing · Click to enter a realm · <kbd class="kbd">←</kbd><kbd class="kbd">→</kbd> browse · <kbd class="kbd">Enter</kbd> open</p>`;
     this.game.uiLayer.appendChild(el);
     this.ui = el;
     this.card = el.querySelector('.star-card');
+    el.querySelector('.hub-credits').addEventListener('click', () => {
+      if (this.game.inputBlocked) return;
+      showCredits();
+    });
     el.querySelector('.virtue-tray__refl').addEventListener('click', async () => {
       const g = this.game;
       if (g.inputBlocked) return;

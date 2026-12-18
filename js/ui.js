@@ -333,6 +333,62 @@ export function showChapterFailed({ chapter, realm, line, sub, attempt = 1, acce
 }
 
 /* ----------------------------------------------------------------------------
+   Creator credits (also written into index.html's device gate, which needs no script)
+---------------------------------------------------------------------------- */
+export const CREATORS = [
+  {
+    name: 'Lotifur Shabbir', id: '24141131',
+    links: [
+      { label: 'Facebook', href: 'https://www.facebook.com/golirProgrammer/' },
+      { label: 'LinkedIn', href: 'https://www.linkedin.com/in/say-hello-to-shabbir/' },
+    ],
+  },
+  { name: 'Ashikur Rahman', id: '22201123', links: [] },
+];
+export const CREDIT_LINE = 'Created by Lotifur Shabbir (24141131) & Ashikur Rahman (22201123) · ENG110';
+
+const LINK_ICONS = {
+  Facebook: '<path d="M13.5 21v-7.6h2.6l.4-3h-3V8.5c0-.9.3-1.5 1.5-1.5h1.6V4.3c-.3 0-1.2-.1-2.3-.1-2.3 0-3.9 1.4-3.9 4v2.2H7.8v3h2.6V21z" fill="currentColor"/>',
+  LinkedIn: '<path d="M6.9 8.6H4V20h2.9zM5.5 4A1.7 1.7 0 1 0 5.5 7.4 1.7 1.7 0 0 0 5.5 4zM20 13.3c0-3-1.6-4.9-4.2-4.9-1.4 0-2.4.7-2.9 1.5V8.6H10V20h2.9v-5.9c0-1.6.6-2.9 2.2-2.9s2 1.3 2 3V20H20z" fill="currentColor"/>',
+};
+
+/** Compact About & Credits card, opened from the Atlas. Resolves when closed. */
+export function showCredits() {
+  return new Promise((resolve) => {
+    const people = CREATORS.map((c) => `
+      <li class="credits__person">
+        <span class="credits__mark" aria-hidden="true">✦</span>
+        <div>
+          <p class="credits__name">${escapeHTML(c.name)}</p>
+          <p class="credits__id">Student ID · ${escapeHTML(c.id)}</p>
+          ${c.links.length ? `<p class="credits__links">${c.links.map((l) => `
+            <a class="credits__link" href="${escapeHTML(l.href)}" target="_blank" rel="noopener noreferrer">
+              <svg viewBox="0 0 24 24" aria-hidden="true">${LINK_ICONS[l.label] || ''}</svg>${escapeHTML(l.label)}<span class="sr-only"> (opens in a new tab)</span></a>`).join('')}</p>` : ''}
+        </div>
+      </li>`).join('');
+    const html = `
+      <article class="credits paper-card" aria-labelledby="credits-title">
+        <p class="credits__eyebrow">The Unseen Atlas · <span lang="bn">অদৃশ্য মানচিত্র</span></p>
+        <h2 class="credits__title" id="credits-title">About &amp; Credits</h2>
+        <p class="credits__blurb">A literary storybook game in five realms, made for ENG110: every picture and sound is drawn and played in code.</p>
+        <ul class="credits__people">${people}</ul>
+        <footer class="brief__foot credits__foot">
+          <button class="btn btn--ghost" data-act="close">Close</button>
+        </footer>
+      </article>`;
+    let modal;
+    const finish = () => { modal.close(); resolve(); };
+    modal = openModal(html, {
+      className: 'modal--credits',
+      onKey: (e) => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); finish(); } },
+    });
+    modal.wrap.querySelector('[data-act="close"]').addEventListener('click', finish);
+    modal.wrap.querySelector('.modal__backdrop').addEventListener('click', finish);
+    setTimeout(() => modal.wrap.querySelector('[data-act="close"]').focus({ preventScroll: true }), 60);
+  });
+}
+
+/* ----------------------------------------------------------------------------
    Personal Reflection Card (the finale)
    config: { virtues:[{key,name,bn,done}], rows:[{numeral, realm, virtue, text}],
              quote, cite, footnote, drawEmblem(c,key,x,y,r) }
@@ -369,6 +425,7 @@ export function showReflectionCard({ virtues = [], rows = [], quote, cite, footn
           <button class="btn btn--ghost" data-act="hub">Return to Atlas / Replay</button>
           <button class="btn btn--gold" data-act="codex">Open Complete Reflective Codex <span aria-hidden="true">→</span></button>
         </footer>
+        <p class="credit-line">${escapeHTML(CREDIT_LINE)}</p>
       </article>`;
     let modal;
     const finish = (v) => { modal.close(); resolve(v); };
